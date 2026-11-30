@@ -404,6 +404,22 @@ data:
           - "[BODY] == pat(*heck.sh*)"
           - "[CERTIFICATE_EXPIRATION] > 168h"
       - <<: *http
+        name: Vibekoch
+        group: public
+        url: https://vibekoch.de/up
+        conditions:
+          - "[STATUS] == 200"
+          - "[CERTIFICATE_EXPIRATION] > 168h"
+      # MCP clients (claude.ai, ChatGPT) find the sign-in through this document;
+      # if it breaks, every connector breaks.
+      - <<: *http
+        name: Vibekoch OAuth discovery
+        group: public
+        url: https://vibekoch.de/.well-known/oauth-protected-resource
+        conditions:
+          - "[STATUS] == 200"
+          - "[BODY].resource == https://vibekoch.de/mcp"
+      - <<: *http
         name: ntfy
         group: public
         url: https://ntfy.${SECRET_LAB_DOMAIN}/v1/health
