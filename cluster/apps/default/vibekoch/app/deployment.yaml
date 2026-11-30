@@ -75,6 +75,13 @@ spec:
                 secretKeyRef:
                   name: vibekoch-secrets
                   key: SECRET_KEY_BASE
+            # Errors to GlitchTip; the DSN lets anyone post events, so it stays in the secret.
+            - name: SENTRY_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: vibekoch-secrets
+                  key: SENTRY_DSN
+                  optional: true
           resources:
             requests:
               memory: "256Mi"
