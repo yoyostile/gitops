@@ -1,0 +1,32 @@
+---
+# Public through the Cloudflare Tunnel: claude.ai calls /mcp and /oauth/token from
+# Anthropic's cloud, so this cannot sit behind the internal-only middleware.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vibekoch
+  namespace: default
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-production"
+    traefik.ingress.kubernetes.io/router.entrypoints: "websecure"
+    external-dns.kubernetes.io/target: "${SECRET_CLOUDFLARE_TUNNEL_DOMAIN}"
+    external-dns.kubernetes.io/cloudflare-proxied: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: "networking-cloudflarewarp@kubernetescrd"
+    external-dns/external: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - secretName: vibekoch-tls
+      hosts:
+        - vibekoch.de
+  rules:
+    - host: vibekoch.de
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vibekoch
+                port:
+                  number: 80

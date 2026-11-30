@@ -20,3 +20,4 @@ spec:
           dnsZones:
             - ${SECRET_LAB_DOMAIN}
             - ${SECRET_BLOG_DOMAIN}
+            - vibekoch.de

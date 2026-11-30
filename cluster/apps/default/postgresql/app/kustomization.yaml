@@ -9,5 +9,7 @@ resources:
   - romm.yaml
   - bambuddy-secret.sops.yaml
   - bambuddy.yaml
+  - vibekoch-secret.sops.yaml
+  - vibekoch.yaml
   - backup.yaml
   - podmonitor.yaml

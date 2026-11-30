@@ -1,0 +1,92 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vibekoch
+  namespace: default
+  labels:
+    app: vibekoch
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: vibekoch
+  template:
+    metadata:
+      labels:
+        app: vibekoch
+    spec:
+      imagePullSecrets:
+        - name: global-docker-config
+      containers:
+        - name: vibekoch
+          image: ghcr.io/yoyostile/vibekoch:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          env:
+            # Run Solid Queue with Puma in this single-pod deployment.
+            # Any non-empty value enables it; remove the variable to disable.
+            - name: SOLID_QUEUE_IN_PUMA
+              value: "true"
+            - name: RAILS_LOG_TO_STDOUT
+              value: "true"
+            # psql-cluster has ~100 connections shared by every app; keep the pool small.
+            - name: RAILS_MAX_THREADS
+              value: "3"
+            - name: APP_BASE_URL
+              value: "https://vibekoch.de"
+            # Login codes and feedback notifications via the in-cluster relay (Scaleway TEM).
+            - name: SMTP_ADDRESS
+              value: "smtp-relay.networking.svc.cluster.local"
+            - name: SMTP_PORT
+              value: "25"
+            - name: MAILER_FROM
+              value: "Vibekoch <hallo@vibekoch.de>"
+            - name: FEEDBACK_NOTIFY_TO
+              value: "hallo@vibekoch.de"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: psql-vibekoch
+                  key: password
+            # The password is hex, so it is safe unescaped in the URL.
+            - name: DATABASE_URL
+              value: "postgres://vibekoch:$(DB_PASSWORD)@psql-cluster-rw.default.svc.cluster.local:5432/vibekoch"
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: vibekoch-secrets
+                  key: SECRET_KEY_BASE
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "768Mi"
+              cpu: "500m"
+          startupProbe:
+            httpGet:
+              path: /up
+              port: 80
+              scheme: HTTP
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /up
+              port: 80
+              scheme: HTTP
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /up
+              port: 80
+              scheme: HTTP
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3

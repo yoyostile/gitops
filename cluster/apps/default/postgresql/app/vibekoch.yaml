@@ -1,0 +1,11 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: psql-cluster-vibekoch
+  namespace: default
+spec:
+  name: vibekoch
+  owner: vibekoch
+  cluster:
+    name: psql-cluster
