@@ -33,6 +33,11 @@ spec:
         login: true
         passwordSecret:
           name: psql-bambuddy
+      - name: vibekoch
+        ensure: present
+        login: true
+        passwordSecret:
+          name: psql-vibekoch
 
   plugins:
     - name: barman-cloud.cloudnative-pg.io
