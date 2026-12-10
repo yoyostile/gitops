@@ -11,5 +11,5 @@ spec:
     operation: copy
   url: oci://ghcr.io/cloudnative-pg/charts/cloudnative-pg
   ref:
-    tag: 0.29.1
-    digest: sha256:3245fa051bb21d0dd9246272f57a2760b4234817a164a3167d2a1e7fb9f63fd9
+    tag: 0.30.0
+    digest: sha256:ad21d8104e67b71ffdf7bf3a6352883bfcdfe362b13346de34f8af70ac27656f
