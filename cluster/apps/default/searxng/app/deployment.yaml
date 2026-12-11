@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         # ghcr.io/privau/searxng publishes no version tags, only :latest.
-        - image: ghcr.io/privau/searxng:latest@sha256:a2c0b789e718ae8e62f12e0f48fa2f8c7e4f1f7dd0e47eedfbf7273a1500cfdc
+        - image: ghcr.io/privau/searxng:latest@sha256:65a21fca0568ad2acde4e0913db3f97ebaa98fe42cf08c2ad394065df1bc5698
           name: searxng
           env:
             - name: BASE_URL
