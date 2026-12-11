@@ -9,4 +9,4 @@ spec:
   url: https://github.com/firecrawl/firecrawl.git
   ref:
     # Source commit that produced ghcr.io/firecrawl/firecrawl:2.11.197.
-    commit: cb8e1c09106eaa600dafad67806fbde5e0a708a8
+    commit: 97f726cb4723b3c6c4733a5e4d0763b5d24d7208
