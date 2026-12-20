@@ -18,7 +18,7 @@ spec:
         kubernetes.io/hostname: k3s2
       containers:
         - name: thelounge
-          image: ghcr.io/thelounge/thelounge:4.5.2@sha256:5c3776545c24c8e04ce9520d8aab7320209043aad246ac710dc3339bfda4c772
+          image: ghcr.io/thelounge/thelounge:4.5.2@sha256:2c5ac74ceb2b200c833e0b606f3585bd34267db84e2cd5d14dbe8b1fe9c8175d
           ports:
             - name: http
               containerPort: 9000
