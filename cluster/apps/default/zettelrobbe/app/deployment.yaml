@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: zettelrobbe
-          image: docker.io/admonstrator/zettelrobbe:v2026.11.03@sha256:e9acf2639cc34246d353c76540b75b809e0477b2973cfc8dc9a8f56c5d659147
+          image: docker.io/admonstrator/zettelrobbe:v2026.12.01@sha256:bb20dedadaa51d609ae7483d39546943b6fe14116041fb7b9d1d7bcc58eb633f
           ports:
             - name: http
               containerPort: 3000
