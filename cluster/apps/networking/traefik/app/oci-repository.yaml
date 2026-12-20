@@ -11,5 +11,5 @@ spec:
     operation: copy
   url: oci://ghcr.io/traefik/helm/traefik
   ref:
-    tag: 42.3.1
-    digest: sha256:a702a4316735397ecd1c3ed5287cccf87cdbc69abb0451c0b2d371408473bc33
+    tag: 42.4.3
+    digest: sha256:060b427b683771247da19c75065dc0d12e25603115cec6206a152022b3ab11a0
