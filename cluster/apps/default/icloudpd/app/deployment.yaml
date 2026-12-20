@@ -19,7 +19,7 @@ spec:
         topology.kubernetes.io/region: lab
       containers:
         - name: icloudpd
-          image: icloudpd/icloudpd:1.34.0@sha256:1aa2f97167ec49659c2ec760d3c4599418c519981d61c94d60012e50049ad2c7
+          image: icloudpd/icloudpd:1.36.2@sha256:7288636a51ab0c02478f694881df234b9edda5267c0ba1aaa13b55a169ebed7e
           ports:
             - containerPort: 8080
           args:
