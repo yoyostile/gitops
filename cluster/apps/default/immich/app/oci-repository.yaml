@@ -11,5 +11,5 @@ spec:
     operation: copy
   url: oci://ghcr.io/immich-app/immich-charts/immich
   ref:
-    tag: 0.12.0
-    digest: sha256:6a49267b33a385b9610f0b7009fc1452e44d6b4be83c3a72e05befa90f5ce879
+    tag: 0.14.0
+    digest: sha256:664c0038d5ae6ff0e6cd3852caa0edd48b76a37939cedd29362916edff96bcde
