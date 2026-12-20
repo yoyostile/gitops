@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: teslamate-abrp
-          image: fetzu/teslamate-abrp:4.0.2@sha256:a794a105a89b2762a022a660b01b2acced7f0f37ed6b7c991e7eba6a48925b18
+          image: fetzu/teslamate-abrp:4.1.0@sha256:b6dc98bfa79bd2e17ea8d6a63c77ea2b394b3c6e62457198dcd3c617ce575edc
           env:
             - name: MQTT_SERVER
               value: mosquitto.default
