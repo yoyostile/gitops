@@ -158,7 +158,7 @@ spec:
     nuqPostgres:
       image:
         repository: ghcr.io/firecrawl/nuq-postgres
-        tag: latest@sha256:d719b36160eac2fcbe16dc7e7360ddb9c82c40ea5da183d07bf4a755c6a0b2ae
+        tag: latest@sha256:c2e33ff3b8d462800132cb4d9d00ea0069fb046784a85b471293931386b35fc5
         pullPolicy: IfNotPresent
       persistence:
         enabled: true
