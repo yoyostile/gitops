@@ -33,7 +33,7 @@ spec:
             limits:
               memory: 128Mi
         - name: memcached
-          image: docker.io/library/memcached:1.6.45-alpine@sha256:084fb554292d1447bc2c68b80c2331b98834514f56c866bc21a61be3c2ee376d
+          image: docker.io/library/memcached:1.6.47-alpine@sha256:6cddaa7796e9322de7ca2778b48ed7878c51b6514acaa68773f3282a75c76f32
           args:
             - -m
             - "64"
