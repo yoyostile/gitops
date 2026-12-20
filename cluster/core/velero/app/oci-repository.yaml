@@ -11,5 +11,5 @@ spec:
     operation: copy
   url: oci://ghcr.io/vmware-tanzu/charts/velero
   ref:
-    tag: 12.2.3
-    digest: sha256:48404adeb1ca512dce13f9dd82357733553d8e0f3f06d140ad3e50710b94f06f
+    tag: 12.2.6
+    digest: sha256:5f44d81c45caa4139ef1bfc029dc0eb73ca34f92168ed7d84dca01f825b08c92
