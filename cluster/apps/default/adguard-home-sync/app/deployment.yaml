@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: adguard-home-sync
-          image: ghcr.io/bakito/adguardhome-sync:v0.10.1@sha256:2dc30eedebf07bbb6d2fa8988734cebe41c70f6511829ff1c37b7bc6ab172615
+          image: ghcr.io/bakito/adguardhome-sync:v0.10.3@sha256:7a4c1d65b513089767adffa44d9f2bc98ebcd33c2d9518510fe21d72b7d1b9ab
           envFrom:
             - secretRef:
                 name: adguard-home-sync
