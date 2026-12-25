@@ -93,6 +93,11 @@ in
         # Reserve capacity for k3s and etcd on nodes that also run workloads.
         "--kubelet-arg=system-reserved=cpu=200m,memory=512Mi"
         "--kubelet-arg=kube-reserved=cpu=200m,memory=512Mi"
+        "--kube-apiserver-arg=audit-policy-file=${./k3s-audit-policy.yaml}"
+        "--kube-apiserver-arg=audit-log-path=/var/lib/rancher/k3s/server/logs/audit.log"
+        "--kube-apiserver-arg=audit-log-maxage=30"
+        "--kube-apiserver-arg=audit-log-maxbackup=10"
+        "--kube-apiserver-arg=audit-log-maxsize=100"
       ];
     };
 

@@ -1,0 +1,56 @@
+---
+apiVersion: audit.k8s.io/v1
+kind: Policy
+# Never raise a level above Metadata: request bodies contain Secret values.
+omitStages:
+  - RequestReceived
+# The first matching rule wins.
+rules:
+  - level: Metadata
+    resources:
+      - group: ""
+        resources:
+          - secrets
+          - pods/exec
+          - pods/attach
+          - pods/portforward
+
+  - level: None
+    resources:
+      - group: coordination.k8s.io
+        resources: [leases]
+      - group: ""
+        resources: [events]
+      - group: events.k8s.io
+        resources: [events]
+  - level: None
+    nonResourceURLs:
+      - /healthz*
+      - /livez*
+      - /readyz*
+      - /metrics*
+      - /openapi/*
+
+  - level: None
+    userGroups: ["system:nodes", "system:serviceaccounts"]
+    verbs: [get, list, watch]
+  - level: None
+    users:
+      - system:apiserver
+      - system:kube-controller-manager
+      - system:kube-scheduler
+    verbs: [get, list, watch]
+  - level: None
+    userGroups: ["system:nodes"]
+    resources:
+      - group: ""
+        resources: [nodes/status, pods/status]
+  - level: None
+    userGroups: ["system:nodes", "system:serviceaccounts"]
+    resources:
+      - group: authentication.k8s.io
+        resources: [tokenreviews]
+      - group: authorization.k8s.io
+        resources: [subjectaccessreviews]
+
+  - level: Metadata
