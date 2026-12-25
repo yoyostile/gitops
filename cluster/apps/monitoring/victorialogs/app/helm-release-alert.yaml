@@ -1,0 +1,110 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victorialogs-alert
+  namespace: monitoring
+spec:
+  interval: 5m
+  chartRef:
+    kind: OCIRepository
+    name: victoria-metrics-alert
+    namespace: monitoring
+  dependsOn:
+    - name: victorialogs
+      namespace: monitoring
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    server:
+      fullnameOverride: victorialogs-alert
+      datasource:
+        url: http://victorialogs:9428
+      notifier:
+        url: http://kube-prometheus-stack-alertmanager:9093
+      extraArgs:
+        rule.defaultRuleType: vlogs
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 128Mi
+      config:
+        alerts:
+          groups:
+            # Each rule lists what logged in the outer window and has nothing in
+            # the inner one, so new hosts need no change here. A retired host
+            # alerts until the outer window has passed.
+            #
+            # Templates use .Labels: Flux substitution mangles $-variables.
+            - name: log-silence
+              interval: 5m
+              rules:
+                - alert: LogSourceSilent
+                  # The service VMs can be quiet for an hour, and builder01 is
+                  # normally off.
+                  expr: >-
+                    _time:14d log_source:journald -_HOSTNAME:=builder01
+                    | rename _HOSTNAME as host
+                    | stats by (host) count() if (_time:3h) recent
+                    | filter recent:0
+                  for: 10m
+                  labels:
+                    severity: warning
+                    source: journald
+                  annotations: &annotations
+                    summary: "{{ .Labels.host }} stopped sending {{ .Labels.source }} logs"
+                    description: Either the host or its log shipping is down, or someone turned logging off.
+                - alert: LogSourceSilent
+                  expr: >-
+                    _time:14d log_source:syslog -cef.device_vendor:*
+                    | rename hostname as host
+                    | stats by (host) count() if (_time:3h) recent
+                    | filter recent:0
+                  for: 10m
+                  labels:
+                    severity: warning
+                    source: syslog
+                  annotations: *annotations
+                - alert: LogSourceSilent
+                  expr: >-
+                    _time:14d log_source:k3s-audit
+                    | rename node as host
+                    | stats by (host) count() if (_time:30m) recent
+                    | filter recent:0
+                  for: 10m
+                  labels:
+                    severity: warning
+                    source: k3s-audit
+                  annotations: *annotations
+                - alert: LogSourceSilent
+                  expr: >-
+                    _time:1d kubernetes.pod_node_name:*
+                    | rename kubernetes.pod_node_name as host
+                    | stats by (host) count() if (_time:30m) recent
+                    | filter recent:0
+                  for: 10m
+                  labels:
+                    severity: warning
+                    source: pod
+                  annotations: *annotations
+                # The UniFi hostname is a container ID that changes.
+                - alert: LogSourceSilent
+                  expr: >-
+                    _time:12h cef.device_vendor:Ubiquiti
+                    | stats count() recent
+                    | filter recent:0
+                  for: 10m
+                  labels:
+                    severity: warning
+                    host: unifi
+                    source: syslog
+                  annotations: *annotations
+    serviceMonitor:
+      enabled: true
