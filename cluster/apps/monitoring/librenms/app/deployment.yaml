@@ -21,7 +21,7 @@ spec:
         topology.kubernetes.io/region: lab
       containers:
         - name: librenms
-          image: librenms/librenms:26.11.0@sha256:5c630444fb305d3f45a7855d33c5eb73a61449aed4b6bc6c2dcd99651f727515
+          image: librenms/librenms:26.12.2@sha256:8be9c44610046c425789dd180e062d7962b7686ff106ac67c0e48949129e5760
           # Conservative floor from a short usage sample.
           resources:
             requests:
@@ -61,7 +61,7 @@ spec:
             - name: librenms
               mountPath: /data
         - name: dispatcher
-          image: librenms/librenms:26.11.0@sha256:5c630444fb305d3f45a7855d33c5eb73a61449aed4b6bc6c2dcd99651f727515
+          image: librenms/librenms:26.12.2@sha256:8be9c44610046c425789dd180e062d7962b7686ff106ac67c0e48949129e5760
           # Sized from observed usage; polling needs burst memory.
           resources:
             requests:
