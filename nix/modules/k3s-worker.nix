@@ -96,8 +96,9 @@ in
         "--kube-apiserver-arg=audit-policy-file=${./k3s-audit-policy.yaml}"
         "--kube-apiserver-arg=audit-log-path=/var/lib/rancher/k3s/server/logs/audit.log"
         "--kube-apiserver-arg=audit-log-maxage=30"
-        "--kube-apiserver-arg=audit-log-maxbackup=10"
+        "--kube-apiserver-arg=audit-log-maxbackup=50"
         "--kube-apiserver-arg=audit-log-maxsize=100"
+        "--kube-apiserver-arg=audit-log-compress=true"
       ];
     };
 

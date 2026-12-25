@@ -6,6 +6,23 @@ omitStages:
   - RequestReceived
 # The first matching rule wins.
 rules:
+  # Controllers that read the same Secrets in a loop, each only in its own
+  # namespace. Their reads anywhere else are still logged.
+  - level: None
+    users: ["system:serviceaccount:kube-system:ceph-csi-rbd-provisioner"]
+    verbs: [get]
+    namespaces: [kube-system]
+    resources:
+      - group: ""
+        resources: [secrets]
+  - level: None
+    users: ["system:serviceaccount:flux-system:kustomize-controller"]
+    verbs: [get]
+    namespaces: [flux-system]
+    resources:
+      - group: ""
+        resources: [secrets]
+
   - level: Metadata
     resources:
       - group: ""
@@ -40,11 +57,44 @@ rules:
       - system:kube-controller-manager
       - system:kube-scheduler
     verbs: [get, list, watch]
+  # A group has no wildcard, so each one is listed.
   - level: None
-    userGroups: ["system:nodes"]
+    userGroups: ["system:nodes", "system:serviceaccounts"]
     resources:
       - group: ""
-        resources: [nodes/status, pods/status]
+        resources: ["*/status"]
+      - group: apps
+        resources: ["*/status"]
+      - group: batch
+        resources: ["*/status"]
+      - group: cert-manager.io
+        resources: ["*/status"]
+      - group: helm.toolkit.fluxcd.io
+        resources: ["*/status"]
+      - group: k8s.mariadb.com
+        resources: ["*/status"]
+      - group: kustomize.toolkit.fluxcd.io
+        resources: ["*/status"]
+      - group: metallb.io
+        resources: ["*/status"]
+      - group: policy
+        resources: ["*/status"]
+      - group: postgresql.cnpg.io
+        resources: ["*/status"]
+      - group: source.toolkit.fluxcd.io
+        resources: ["*/status"]
+      - group: velero.io
+        resources: ["*/status"]
+  - level: None
+    users:
+      - system:serviceaccount:kube-system:endpoint-controller
+      - system:serviceaccount:kube-system:endpointslice-controller
+      - system:serviceaccount:kube-system:nfs-subdir-external-provisioner
+    resources:
+      - group: ""
+        resources: [endpoints]
+      - group: discovery.k8s.io
+        resources: [endpointslices]
   - level: None
     userGroups: ["system:nodes", "system:serviceaccounts"]
     resources:
