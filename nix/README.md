@@ -11,6 +11,7 @@ Commands below run from the repository root unless noted otherwise.
 nix/flake.nix                 host auto-discovery and package outputs
 nix/hosts/<name>/default.nix  per-host address, role, disk, and state version
 nix/modules/common.nix        SSH, networking, sops, Nix, and PVE guest defaults
+nix/modules/journal-upload.nix ships every host's journal to VictoriaLogs
 nix/modules/disk-{uefi,bios}.nix
 nix/modules/k3s-worker.nix    optional k3s agent/server role
 nix/modules/nix-builder.nix   builder01 and Harmonia cache

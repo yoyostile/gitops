@@ -1,0 +1,28 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: victorialogs-journald
+  namespace: monitoring
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: "websecure"
+    traefik.ingress.kubernetes.io/router.middlewares: "networking-internal-ips-only@kubernetescrd"
+    external-dns/internal: "true"
+spec:
+  ingressClassName: traefik-internal
+  tls:
+    - hosts:
+        - victorialogs.lab.${SECRET_LAB_DOMAIN}
+      secretName: "${SECRET_LAB_DOMAIN/./-}-tls"
+  rules:
+    - host: victorialogs.lab.${SECRET_LAB_DOMAIN}
+      http:
+        paths:
+          # Upload path only. The rest of the port is the query and delete API.
+          - path: /insert/journald/upload
+            pathType: Exact
+            backend:
+              service:
+                name: victorialogs
+                port:
+                  name: http

@@ -1,0 +1,28 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: victorialogs-syslog
+  namespace: monitoring
+  annotations:
+    external-dns/internal: "true"
+spec:
+  type: LoadBalancer
+  loadBalancerIP: "172.16.38.212"
+  # Keeps the sender address for remote_ip and the NetworkPolicy.
+  externalTrafficPolicy: Local
+  loadBalancerSourceRanges:
+    - 10.0.0.0/24 # lab hosts and routers
+    - 172.16.0.0/24 # router loopbacks
+  selector:
+    app.kubernetes.io/instance: victorialogs
+    app.kubernetes.io/name: victoria-logs-single
+  ports:
+    - name: syslog-udp
+      port: 514
+      targetPort: 5514
+      protocol: UDP
+    - name: syslog-tcp
+      port: 514
+      targetPort: 5514
+      protocol: TCP
