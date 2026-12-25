@@ -5,5 +5,6 @@ resources:
   - oci-repository.yaml
   - helm-release.yaml
   - helm-release-collector.yaml
+  - helm-release-alert.yaml
   - service-syslog.yaml
   - ingress-journald.yaml

@@ -28,3 +28,18 @@ spec:
   ref:
     tag: 0.3.11
     digest: sha256:ce1c7a6fadf9090dd658a7fc493509ebd8033017054e2ef9d9a2e75574569856
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: victoria-metrics-alert
+  namespace: monitoring
+spec:
+  interval: 5m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  url: oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-alert
+  ref:
+    tag: 0.56.0
+    digest: sha256:f66a1019252aed3155c239ee67e8a0f630018acabda322a14e422eba67a597b8
