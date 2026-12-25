@@ -51,7 +51,17 @@ spec:
       format: common
       level: ERROR
     accessLog:
-      format: common
+      enabled: true
+      format: json
+      fields:
+        headers:
+          names:
+            Cf-Connecting-Ip: keep
+            User-Agent: keep
+            X-Forwarded-For: keep
+        # Query strings carry API keys and OAuth codes.
+        queryParameters:
+          defaultMode: drop
     ingressClass:
       enabled: true
       isDefaultClass: false
@@ -210,7 +220,17 @@ spec:
       format: common
       level: ERROR
     accessLog:
-      format: common
+      enabled: true
+      format: json
+      fields:
+        headers:
+          names:
+            Cf-Connecting-Ip: keep
+            User-Agent: keep
+            X-Forwarded-For: keep
+        # Query strings carry API keys and OAuth codes.
+        queryParameters:
+          defaultMode: drop
     ingressClass:
       name: traefik-internal
       enabled: true
