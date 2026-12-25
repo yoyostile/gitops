@@ -34,9 +34,9 @@ spec:
       resources:
         requests:
           cpu: 50m
-          memory: 256Mi
+          memory: 512Mi
         limits:
-          memory: 1Gi
+          memory: 3Gi
       syslog:
         # proc_id is a default stream field and changes with every sshd session.
         udp:
@@ -54,6 +54,9 @@ spec:
             extraFields: '{"log_source":"syslog"}'
             useRemoteIP: true
       extraArgs:
+        # When all collectors catch up at once, the default of 2 per core runs
+        # out of memory before anything reaches the disk.
+        maxConcurrentInserts: 4
         syslog.timezone: ${TZ}
         # _SYSTEMD_UNIT is a default stream field and changes with every login
         # session scope.
