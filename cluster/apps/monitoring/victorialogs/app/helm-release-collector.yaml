@@ -1,0 +1,108 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victorialogs-collector
+  namespace: monitoring
+spec:
+  interval: 5m
+  chartRef:
+    kind: OCIRepository
+    name: victoria-logs-collector
+    namespace: monitoring
+  dependsOn:
+    - name: victorialogs
+      namespace: monitoring
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    fullnameOverride: victorialogs-collector
+    remoteWrite:
+      - url: http://victorialogs:9428
+        # On-disk buffer per node while VictoriaLogs is down.
+        maxDiskUsagePerURL: 2GiB
+    collector:
+      # The default adds pod_name, which makes a new stream per CronJob run. It
+      # stays queryable as a normal field.
+      streamFields:
+        - kubernetes.pod_namespace
+        - kubernetes.container_name
+    fileCollector:
+      # The [g] makes this a glob. A literal path logs a warning every 10s on
+      # nodes without the file, and audit*.log would match rotated files
+      # before k3s compresses them.
+      - glob: /var/log/k3s-audit/audit.lo[g]
+        extraFields: '{"log_source":"k3s-audit","node":"%{NODE_NAME}"}'
+    extraArgs:
+      # Audit events have no message, so the request URI becomes _msg.
+      fileCollector.msgField: requestURI
+      fileCollector.timeField: stageTimestamp
+      # The default stream fields include the pod's hostname.
+      fileCollector.streamFields: log_source,node
+      # Traefik access logs have an empty msg.
+      defaultMsgValue: "-"
+    env:
+      - name: NODE_NAME
+        valueFrom:
+          fieldRef:
+            fieldPath: spec.nodeName
+    securityContext:
+      enabled: true
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop:
+          - ALL
+    podSecurityContext:
+      enabled: true
+      seccompProfile:
+        type: RuntimeDefault
+    resources:
+      requests:
+        cpu: 20m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+    tolerations:
+      - operator: Exists
+    # The chart mounts all of /var/log and /var/lib, which holds the k3s token
+    # and the etcd data.
+    defaultVolumes:
+      - name: containers
+        hostPath:
+          path: /var/log/containers
+      - name: pods
+        hostPath:
+          path: /var/log/pods
+      # Only servers write here. Agents get an empty directory.
+      - name: k3s-audit
+        hostPath:
+          path: /var/lib/rancher/k3s/server/logs
+          type: DirectoryOrCreate
+    defaultVolumeMounts:
+      - name: containers
+        mountPath: /var/log/containers
+        readOnly: true
+      - name: pods
+        mountPath: /var/log/pods
+        readOnly: true
+      - name: k3s-audit
+        mountPath: /var/log/k3s-audit
+        readOnly: true
+    podMonitor:
+      enabled: true
+    networkPolicy:
+      enabled: true
+      ingress:
+        - from:
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: prometheus
+          ports:
+            - protocol: TCP
+              port: 9429

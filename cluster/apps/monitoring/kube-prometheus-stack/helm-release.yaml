@@ -234,6 +234,7 @@ spec:
         - natel-plotly-panel
         - flant-statusmap-panel
         - grafana-strava-datasource
+        - victoriametrics-logs-datasource
       additionalDataSources:
         - name: TeslaMate
           uid: TeslaMate
@@ -258,6 +259,12 @@ spec:
           secureJsonData:
             clientSecret: "${GRAFANA_STRAVA_DATASOURCE_SECRET}"
             refreshToken: "${GRAFANA_STRAVA_REFRESH_TOKEN}"
+        - name: VictoriaLogs
+          uid: VictoriaLogs
+          access: proxy
+          orgId: 1
+          type: victoriametrics-logs-datasource
+          url: http://victorialogs:9428
     prometheus:
       prometheusSpec:
         additionalScrapeConfigs:

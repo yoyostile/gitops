@@ -8,3 +8,4 @@ resources:
   - ./librenms/ks.yaml
   - ./smokeping/ks.yaml
   - unifi-poller
+  - ./victorialogs/ks.yaml

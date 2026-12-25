@@ -10,6 +10,8 @@ let
   sshKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGA6mJ5U3GlaON6hlpA5lz9BStGoZfV1W7EiIfYHBvw7";
 in
 {
+  imports = [ ./journal-upload.nix ];
+
   options.lab = {
     domain = lib.mkOption {
       type = lib.types.str;

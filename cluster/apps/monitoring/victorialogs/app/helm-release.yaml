@@ -1,0 +1,96 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victorialogs
+  namespace: monitoring
+spec:
+  interval: 5m
+  chartRef:
+    kind: OCIRepository
+    name: victoria-logs-single
+    namespace: monitoring
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    server:
+      fullnameOverride: victorialogs
+      retentionPeriod: 90d
+      # Oldest day is dropped first. Keep this below the volume size, a full
+      # volume turns VictoriaLogs read-only.
+      retentionDiskSpaceUsage: 40GiB
+      persistentVolume:
+        storageClassName: ceph-rbd
+        size: 50Gi
+        extraLabels:
+          velero.io/exclude-from-backup: "true"
+      nodeSelector:
+        topology.kubernetes.io/region: lab
+      resources:
+        requests:
+          cpu: 50m
+          memory: 256Mi
+        limits:
+          memory: 1Gi
+      syslog:
+        # proc_id is a default stream field and changes with every sshd session.
+        udp:
+          - name: syslog-udp
+            value: :5514
+            streamFields: '["hostname","app_name"]'
+            extraFields: '{"log_source":"syslog"}'
+            useRemoteIP: true
+            # RouterOS sends local time without a zone, or no time at all.
+            useLocalTimestamp: true
+        tcp:
+          - name: syslog-tcp
+            value: :5514
+            streamFields: '["hostname","app_name"]'
+            extraFields: '{"log_source":"syslog"}'
+            useRemoteIP: true
+      extraArgs:
+        syslog.timezone: ${TZ}
+        # _SYSTEMD_UNIT is a default stream field and changes with every login
+        # session scope.
+        journald.streamFields: _HOSTNAME,SYSLOG_IDENTIFIER
+      serviceMonitor:
+        enabled: true
+    # No endpoint has authentication, so this is the access control.
+    networkPolicy:
+      enabled: true
+      ingress:
+        - from:
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: grafana
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: prometheus
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: victoria-logs-collector
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: networking
+              podSelector:
+                matchLabels:
+                  app.kubernetes.io/instance: traefik-internal-networking
+          ports:
+            - protocol: TCP
+              port: 9428
+        # Same ranges as loadBalancerSourceRanges in service-syslog.yaml.
+        - from:
+            - ipBlock:
+                cidr: 10.0.0.0/24
+            - ipBlock:
+                cidr: 172.16.0.0/24
+          ports:
+            - protocol: TCP
+              port: 5514
+            - protocol: UDP
+              port: 5514
