@@ -1,32 +1,61 @@
-{ config, ... }:
+{ config, pkgs, ... }:
 
 {
   # Ships the journal to VictoriaLogs, so a copy survives the host.
-  services.journald.upload = {
-    enable = true;
-    settings.Upload = {
-      # The daemon appends /upload, and port 19532 when the URL names none.
-      URL = "https://victorialogs.${config.lab.domain}:443/insert/journald";
-      # "-" disables client certificates. Unset, an https URL makes the daemon
-      # look for a key pair that does not exist.
-      ServerKeyFile = "-";
-      ServerCertificateFile = "-";
-      TrustedCertificateFile = "/etc/ssl/certs/ca-certificates.crt";
-      Header = "VL-Extra-Fields: log_source=journald";
+  #
+  # Not systemd-journal-upload: it sends its whole backlog in one request and
+  # saves its position only at the end, so a backlog that hits Traefik's 60s read
+  # timeout restarts forever. It also aborts large uploads over HTTP/2.
+  systemd.services.journal-upload = {
+    description = "Upload the journal to VictoriaLogs";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    startLimitIntervalSec = 0;
+    path = [ pkgs.curl ];
+
+    # The position moves only after a batch is accepted. A failed batch is sent
+    # again, so a cut connection can duplicate at most one batch.
+    script = ''
+      cursor="$STATE_DIRECTORY/cursor"
+      next="$RUNTIME_DIRECTORY/next"
+      batch="$RUNTIME_DIRECTORY/batch"
+
+      while true; do
+        rm -f "$next"
+        if [ -s "$cursor" ]; then
+          cp "$cursor" "$next"
+        fi
+        journalctl --quiet --cursor-file="$next" --lines=+5000 --output=export > "$batch"
+        if [ -s "$batch" ]; then
+          curl --silent --show-error --fail --max-time 60 --output /dev/null \
+            --request POST --upload-file "$batch" \
+            --header "Content-Type: application/vnd.fdo.journal" \
+            --header "VL-Extra-Fields: log_source=journald" \
+            "https://victorialogs.${config.lab.domain}/insert/journald/upload"
+          cp "$next" "$cursor.new"
+          mv "$cursor.new" "$cursor"
+        fi
+        sleep 5
+      done
+    '';
+
+    serviceConfig = {
+      Restart = "always";
+      RestartSec = 10;
+      DynamicUser = true;
+      SupplementaryGroups = [ "systemd-journal" ];
+      StateDirectory = "journal-upload";
+      RuntimeDirectory = "journal-upload";
+      ProtectHome = true;
+      PrivateDevices = true;
+      ProtectKernelTunables = true;
+      ProtectControlGroups = true;
+      RestrictAddressFamilies = [
+        "AF_UNIX"
+        "AF_INET"
+        "AF_INET6"
+      ];
     };
   };
-
-  # The first upload sends the whole backlog in one request and saves its
-  # position only when that request succeeds. A backlog that takes longer than
-  # Traefik's 60s read timeout would restart from the beginning forever, so a
-  # new host starts at the current end of the journal.
-  systemd.services.systemd-journal-upload.preStart = ''
-    state="$STATE_DIRECTORY/state"
-    if [ ! -s "$state" ]; then
-      cursor=$(journalctl --quiet --lines=1 --output=cat --show-cursor | sed -n 's/^-- cursor: //p' | tail -n 1)
-      if [ -n "$cursor" ]; then
-        echo "LAST_CURSOR=$cursor" > "$state"
-      fi
-    fi
-  '';
 }

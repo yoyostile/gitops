@@ -34,7 +34,8 @@ spec:
         - kubernetes.container_name
     fileCollector:
       # The [g] makes this a glob. A literal path logs a warning every 10s on
-      # nodes without the file, and audit*.log would match rotated files.
+      # nodes without the file, and audit*.log would match rotated files
+      # before k3s compresses them.
       - glob: /var/log/k3s-audit/audit.lo[g]
         extraFields: '{"log_source":"k3s-audit","node":"%{NODE_NAME}"}'
     extraArgs:
