@@ -53,6 +53,8 @@ spec:
             webhook_configs:
               - url: "http://ntfy.default.svc/alerts?template=alertmanager"
                 send_resolved: true
+                # ntfy rejects larger messages, see its alertmanager template.
+                max_alerts: 20
                 http_config:
                   authorization:
                     credentials_file: /etc/alertmanager/secrets/alertmanager-receivers/ntfy-token
@@ -60,6 +62,8 @@ spec:
             webhook_configs:
               - url: "http://ntfy.default.svc/alerts?template=alertmanager&priority=high"
                 send_resolved: true
+                # ntfy rejects larger messages, see its alertmanager template.
+                max_alerts: 20
                 http_config:
                   authorization:
                     credentials_file: /etc/alertmanager/secrets/alertmanager-receivers/ntfy-token

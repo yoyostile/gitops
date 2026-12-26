@@ -59,12 +59,18 @@ spec:
             - name: config
               mountPath: /etc/ntfy
               readOnly: true
+            - name: templates
+              mountPath: /etc/ntfy-templates
+              readOnly: true
             - name: data
               mountPath: /var/lib/ntfy
       volumes:
         - name: config
           configMap:
             name: ntfy-config
+        - name: templates
+          configMap:
+            name: ntfy-templates
         - name: data
           persistentVolumeClaim:
             claimName: ntfy

@@ -1,0 +1,16 @@
+# Replaces ntfy's built-in template of the same name, whose output passes the
+# 4096 byte message limit at about six alerts. ntfy then rejects the message and
+# Alertmanager does not retry, so every alert in it is lost.
+#
+# The text budget is shared, so 20 alerts (max_alerts in Alertmanager) still fit.
+title: |
+  {{- $total := add (len .alerts) (default 0 .truncatedAlerts) -}}
+  {{ if eq .status "resolved" }}✅ Resolved{{ else }}🚨 Alert{{ end }}: {{ (first .alerts).labels.alertname }}{{ if gt $total 1 }} ({{ $total }}){{ end }}
+message: |
+  {{- $budget := div 1700 (len .alerts) | toString | atoi -}}
+  {{- range .alerts -}}
+  {{ if eq .status "resolved" }}✅{{ else }}🚨{{ end }} {{ coalesce .labels.host .labels.instance .labels.namespace "cluster" | trunc 60 }} ({{ default "none" .labels.severity | trunc 10 }})
+  {{ printf "%s\n%s" (default "" .annotations.summary) (default "" .annotations.description) | trim | trunc $budget }}
+
+  {{ end -}}
+  {{- if .truncatedAlerts }}{{ .truncatedAlerts }} more not shown{{ end -}}
