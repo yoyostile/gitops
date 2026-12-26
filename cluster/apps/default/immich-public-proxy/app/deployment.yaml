@@ -22,7 +22,7 @@ spec:
         topology.kubernetes.io/region: lab
       containers:
         - name: immich-public-proxy
-          image: alangrainger/immich-public-proxy:4.2.0@sha256:ebf84972652c4cf5a7ef7d2359db35ddca46a5cf17714975abf5a8674b05935d
+          image: alangrainger/immich-public-proxy:4.3.1@sha256:65b6fdf780179b69cd0147dd195974bf6715914ac8518fe5b848293be31026da
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
