@@ -12,6 +12,14 @@ resources:
 configMapGenerator:
   - name: ntfy-config
     namespace: default
+  - name: ntfy-templates
+    namespace: default
+    files:
+      - templates/alertmanager.yml
+    options:
+      annotations:
+        # The templates use $-variables.
+        kustomize.toolkit.fluxcd.io/substitute: disabled
 secretGenerator:
   - name: ntfy-auth
     namespace: default
