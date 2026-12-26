@@ -119,7 +119,7 @@ spec:
       enabled: true
     image:
       repository: ghcr.io/firecrawl/firecrawl
-      tag: 2.11.982@sha256:f73d28ccf549807628e885682b8389cfb0cb9cc87e5856cd1b7b577aaf12c97b
+      tag: 2.11.987@sha256:5ea949a60c33ac44b646cb620c8a28ba8a24262b2afc86abce5c81cbe81bce1c
       pullPolicy: IfNotPresent
       dockerSecretEnabled: false
     api:
