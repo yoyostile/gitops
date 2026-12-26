@@ -29,6 +29,9 @@
     # If journald rotates between the listing and the read, the new active file
     # hides unread entries in the one just archived, and the position would move
     # past them. Such a pass is thrown away.
+    #
+    # The files are passed as a directory of links, because journalctl skips a
+    # damaged file in a directory but fails on one named with --file.
     script = ''
       cursor="$STATE_DIRECTORY/cursor"
       next="$RUNTIME_DIRECTORY/next"
@@ -36,6 +39,7 @@
       seen="$STATE_DIRECTORY/seen"
       started="$RUNTIME_DIRECTORY/started"
       list="$RUNTIME_DIRECTORY/list"
+      selected="$RUNTIME_DIRECTORY/selected"
       journal="/var/log/journal/$(cat /etc/machine-id)"
       limit=5000
 
@@ -57,14 +61,17 @@
           # ctime, because archiving renames the file.
           changed=("(" -not -name '*@*' -o -cnewer "$seen" ")")
         fi
-        find "$journal" -name '*.journal*' "''${changed[@]}" -printf '--file=%p\n' > "$list"
+        find "$journal" -name '*.journal*' "''${changed[@]}" > "$list"
         mapfile -t files < "$list"
         if [ "''${#files[@]}" -eq 0 ]; then
           echo "no journal files in $journal" >&2
           exit 1
         fi
 
-        journalctl --quiet "''${files[@]}" --cursor-file="$next" --lines="+$limit" --output=export > "$batch"
+        rm -rf "$selected"
+        mkdir "$selected"
+        ln --symbolic --target-directory="$selected" "''${files[@]}"
+        journalctl --quiet --directory="$selected" --cursor-file="$next" --lines="+$limit" --output=export > "$batch"
 
         list_all "$list.after"
         if ! cmp --silent "$list.before" "$list.after"; then
