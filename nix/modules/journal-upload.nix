@@ -30,8 +30,8 @@
     # hides unread entries in the one just archived, and the position would move
     # past them. Such a pass is thrown away.
     #
-    # The files are passed as a directory of links, because journalctl skips a
-    # damaged file in a directory but fails on one named with --file.
+    # The files are passed as a directory of links, because journalctl skips an
+    # unreadable or damaged file in a directory but fails on one named with --file.
     script = ''
       cursor="$STATE_DIRECTORY/cursor"
       next="$RUNTIME_DIRECTORY/next"
