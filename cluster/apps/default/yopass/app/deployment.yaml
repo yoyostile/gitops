@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: yopass
-          image: docker.io/jhaals/yopass:16.3.0@sha256:6f0fb5beda3e08108c736139144bae73e7cce39f7d448af14047269194eeacdd
+          image: docker.io/jhaals/yopass:17.1.0@sha256:12cd15c90a2294ab831712ee92e998f74cb9b8b52e0feb521762ee93972500f2
           args:
             - --memcached=localhost:11211
           ports:
