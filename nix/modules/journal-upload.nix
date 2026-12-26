@@ -14,6 +14,7 @@
     startLimitIntervalSec = 0;
     path = [
       pkgs.curl
+      pkgs.diffutils
       pkgs.findutils
       pkgs.gnugrep
     ];
@@ -22,15 +23,26 @@
     # again, so a cut connection can duplicate at most one batch.
     #
     # journalctl reads parts of every file it opens, gigabytes per call on a
-    # host with little RAM. So it gets only the files written to since the last
-    # pass that reached the end of the journal.
+    # host with little RAM. So archived files are opened only if they changed
+    # since the last pass that reached the end of the journal.
+    #
+    # If journald rotates between the listing and the read, the new active file
+    # hides unread entries in the one just archived, and the position would move
+    # past them. Such a pass is thrown away.
     script = ''
       cursor="$STATE_DIRECTORY/cursor"
       next="$RUNTIME_DIRECTORY/next"
       batch="$RUNTIME_DIRECTORY/batch"
       seen="$STATE_DIRECTORY/seen"
       started="$RUNTIME_DIRECTORY/started"
+      list="$RUNTIME_DIRECTORY/list"
       journal="/var/log/journal/$(cat /etc/machine-id)"
+      limit=5000
+
+      list_all() {
+        find "$journal" -name '*.journal*' -printf '%i %p\n' > "$1.unsorted"
+        sort "$1.unsorted" > "$1"
+      }
 
       while true; do
         rm -f "$next"
@@ -39,17 +51,27 @@
         fi
 
         touch "$started"
-        newer=()
+        list_all "$list.before"
+        changed=()
         if [ -s "$cursor" ] && [ -e "$seen" ]; then
-          newer=(-newer "$seen")
+          # ctime, because archiving renames the file.
+          changed=("(" -not -name '*@*' -o -cnewer "$seen" ")")
         fi
-        mapfile -t files < <(find "$journal" -name '*.journal*' "''${newer[@]}" -printf '--file=%p\n')
+        find "$journal" -name '*.journal*' "''${changed[@]}" -printf '--file=%p\n' > "$list"
+        mapfile -t files < "$list"
         if [ "''${#files[@]}" -eq 0 ]; then
-          sleep 5
+          echo "no journal files in $journal" >&2
+          exit 1
+        fi
+
+        journalctl --quiet "''${files[@]}" --cursor-file="$next" --lines="+$limit" --output=export > "$batch"
+
+        list_all "$list.after"
+        if ! cmp --silent "$list.before" "$list.after"; then
+          sleep 1
           continue
         fi
 
-        journalctl --quiet "''${files[@]}" --cursor-file="$next" --lines=+5000 --output=export > "$batch"
         if [ -s "$batch" ]; then
           curl --silent --show-error --fail --max-time 60 --output /dev/null \
             --request POST --upload-file "$batch" \
@@ -59,7 +81,7 @@
           cp "$next" "$cursor.new"
           mv "$cursor.new" "$cursor"
         fi
-        if [ "$(grep --text --count '^__CURSOR=' "$batch")" -lt 5000 ]; then
+        if [ "$(grep --text --count '^__CURSOR=' "$batch")" -lt "$limit" ]; then
           cp --preserve=timestamps "$started" "$seen"
         fi
         sleep 5
